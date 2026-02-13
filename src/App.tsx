@@ -102,7 +102,7 @@ function Proposal({ onYes }: { onYes: () => void }) {
       className="text-center z-10"
     >
       <h1 className="font-romantic text-6xl md:text-8xl text-romantic-600 mb-8 drop-shadow-sm">
-        Hi Sweetheart,<br />will you be my Valentine?
+        Hi Jyoshna,<br />will you be my Valentine?
       </h1>
       <div className="flex flex-col md:flex-row gap-8 justify-center items-center relative min-h-[120px] md:h-20">
         <motion.button
