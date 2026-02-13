@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 interface PhotoGalleryProps {
   onComplete: () => void;
@@ -26,20 +25,23 @@ const photos = [
 
 function PhotoGallery({ onComplete }: PhotoGalleryProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [hasViewedAll, setHasViewedAll] = useState(false);
 
-  const handleNext = () => {
-    if (currentIndex < photos.length - 1) {
-      setCurrentIndex(currentIndex + 1);
-    }
-  };
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentIndex((prev) => {
+        const next = (prev + 1) % photos.length;
+        if (next === 0 && prev === photos.length - 1) {
+          setHasViewedAll(true);
+        }
+        return next;
+      });
+    }, 3000);
 
-  const handlePrevious = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex(currentIndex - 1);
-    }
-  };
+    return () => clearInterval(timer);
+  }, []);
 
-  const isLastPhoto = currentIndex === photos.length - 1;
+  const showNextButton = hasViewedAll || currentIndex === photos.length - 1;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-rose-100 via-pink-50 to-red-100 flex items-center justify-center p-4">
@@ -48,32 +50,14 @@ function PhotoGallery({ onComplete }: PhotoGalleryProps) {
           <img
             src={photos[currentIndex].url}
             alt={`Memory ${currentIndex + 1}`}
-            className="w-full h-[500px] object-cover"
+            className="w-full h-[500px] object-cover transition-opacity duration-500"
           />
 
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end">
-            <p className="text-white text-2xl font-semibold p-8 text-center w-full">
+            <p className="text-white text-2xl font-semibold p-8 text-center w-full animate-fade-in">
               {photos[currentIndex].caption}
             </p>
           </div>
-
-          {currentIndex > 0 && (
-            <button
-              onClick={handlePrevious}
-              className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white p-3 rounded-full shadow-lg transform hover:scale-110 transition-all duration-200"
-            >
-              <ChevronLeft className="w-6 h-6 text-gray-800" />
-            </button>
-          )}
-
-          {!isLastPhoto && (
-            <button
-              onClick={handleNext}
-              className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white p-3 rounded-full shadow-lg transform hover:scale-110 transition-all duration-200"
-            >
-              <ChevronRight className="w-6 h-6 text-gray-800" />
-            </button>
-          )}
         </div>
 
         <div className="p-8 text-center">
@@ -81,17 +65,16 @@ function PhotoGallery({ onComplete }: PhotoGalleryProps) {
             {photos.map((_, index) => (
               <div
                 key={index}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  index === currentIndex ? 'w-8 bg-rose-500' : 'w-2 bg-gray-300'
-                }`}
+                className={`h-2 rounded-full transition-all duration-300 ${index === currentIndex ? 'w-8 bg-rose-500' : 'w-2 bg-gray-300'
+                  }`}
               />
             ))}
           </div>
 
-          {isLastPhoto && (
+          {showNextButton && (
             <button
               onClick={onComplete}
-              className="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold text-xl px-12 py-4 rounded-full shadow-lg transform hover:scale-110 transition-all duration-200"
+              className="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold text-xl px-12 py-4 rounded-full shadow-lg transform hover:scale-110 transition-all duration-200 animate-bounce"
             >
               Next 💌
             </button>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Heart, Stars, Music, Gift, ChevronRight } from 'lucide-react';
+import { Heart, Stars, Music, Gift, Mail } from 'lucide-react';
 import clsx from 'clsx';
 
 // Import Images
@@ -15,7 +15,7 @@ import photo8 from './components/images/photo8.jpeg';
 import photo9 from './components/images/photo9.jpeg';
 
 // Types
-type Stage = 'proposal' | 'surprise' | 'slideshow' | 'letter';
+type Stage = 'proposal' | 'surprise' | 'slideshow' | 'envelope' | 'letter';
 
 const SLIDES = [
   { src: photo1, position: 'object-top', caption: "Every sunset brings a promise of a new dawn, just like my love for you." },
@@ -44,7 +44,10 @@ export default function App() {
           <SurpriseLink key="surprise" onClick={() => setStage('slideshow')} />
         )}
         {stage === 'slideshow' && (
-          <Slideshow key="slideshow" onComplete={() => setStage('letter')} />
+          <Slideshow key="slideshow" onComplete={() => setStage('envelope')} />
+        )}
+        {stage === 'envelope' && (
+          <Envelope key="envelope" onOpen={() => setStage('letter')} />
         )}
         {stage === 'letter' && (
           <LoveLetter key="letter" />
@@ -148,13 +151,21 @@ function SurpriseLink({ onClick }: { onClick: () => void }) {
 function Slideshow({ onComplete }: { onComplete: () => void }) {
   const [current, setCurrent] = useState(0);
 
-  const nextSlide = () => {
-    if (current < SLIDES.length - 1) {
-      setCurrent(current + 1);
-    } else {
-      onComplete();
-    }
-  };
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrent((prev) => {
+        if (prev < SLIDES.length - 1) {
+          return prev + 1;
+        } else {
+          clearInterval(timer);
+          onComplete();
+          return prev;
+        }
+      });
+    }, 3500);
+
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <motion.div
@@ -191,8 +202,8 @@ function Slideshow({ onComplete }: { onComplete: () => void }) {
         "{SLIDES[current].caption}"
       </motion.p>
 
-      <div className="flex justify-between items-center">
-        <div className="flex gap-2">
+      <div className="flex justify-between items-center relative min-h-[48px]">
+        <div className="flex gap-2 mx-auto">
           {SLIDES.map((_, idx) => (
             <div
               key={idx}
@@ -203,16 +214,32 @@ function Slideshow({ onComplete }: { onComplete: () => void }) {
             />
           ))}
         </div>
-
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={nextSlide}
-          className="bg-romantic-500 hover:bg-romantic-600 text-white px-6 py-2 rounded-full flex items-center gap-2 cursor-pointer font-semibold"
-        >
-          {current === SLIDES.length - 1 ? "Next" : "Next"} <ChevronRight size={20} />
-        </motion.button>
       </div>
+    </motion.div>
+  );
+}
+
+function Envelope({ onOpen }: { onOpen: () => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 1.2 }}
+      className="text-center z-10 cursor-pointer"
+      onClick={onOpen}
+      whileHover={{ scale: 1.1 }}
+      whileTap={{ scale: 0.9 }}
+    >
+      <div className="relative">
+        <div className="bg-white p-8 rounded-lg shadow-2xl relative z-10 border-4 border-romantic-200 w-64 h-48 flex items-center justify-center transform transition-transform">
+          <Mail className="text-romantic-500 w-16 h-16 fill-romantic-100 animate-pulse" />
+        </div>
+        <div className="absolute top-0 left-0 w-full h-full bg-romantic-100 rounded-lg transform rotate-3 -z-10 border-4 border-romantic-200"></div>
+      </div>
+      <p className="mt-8 text-2xl font-romantic text-romantic-800 font-bold animate-bounce">
+        You have a new message! 💌
+      </p>
+      <p className="text-romantic-600">(Click to open)</p>
     </motion.div>
   );
 }
